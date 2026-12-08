@@ -17,6 +17,8 @@ $router->group('', function(Router $router) use ($app) {
 		$app->render('welcome');
 	});*/
 
+	$router->get('/livres/creation', [app\controllers\LivreController::class, 'creation']);
+	$router->post('/livres/ajouter', [app\controllers\LivreController::class, 'ajouter']);
 	//route pour le select
 	$router->get('/log', [ApiExampleController::class, 'renderHome']);
 

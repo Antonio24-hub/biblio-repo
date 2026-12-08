@@ -3,17 +3,53 @@ namespace app\controllers;
 
 use Flight;
 use app\models\LivreModel;
-
+use app\metier\LivreMetier;
 
 class LivreController
 {
     private $db;
     private $livreModel;
+    private $livreMetier;
 
     public function __construct()
     {
         $this->db = Flight::db();
         $this->livreModel = new LivreModel($this->db);
+
+        $this->livreMetier = new LivreMetier(
+            $this->livreModel
+        );
+    }
+
+     public function creation()
+    {
+        $categories = $this->livreModel->getCategories();
+
+        Flight::render('livres/creation_livre.php', [
+            'categories' => $categories,
+            'erreurs' => [],
+            'ancien' => []
+        ]);
+    }
+
+
+     public function ajouter()
+    {
+        $donnees = Flight::request()->data->getData();
+
+        $resultat = $this->livreMetier->creerLivre($donnees);
+
+        if (!$resultat['succes']) {
+            Flight::render('livres/creation_livre.php', [
+                'categories' => $this->livreModel->getCategories(),
+                'erreurs' => $resultat['erreurs'],
+                'ancien' => $donnees
+            ]);
+
+            return;
+        }
+
+        Flight::redirect('/livres');
     }
 
     public function liste()
