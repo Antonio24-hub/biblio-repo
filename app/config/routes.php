@@ -23,6 +23,8 @@ $router->group('', function(Router $router) use ($app) {
 	//bilan
 	$router->post('/se-connecter', [ApiExampleController::class, 'seConnecter']);
 
+	$router->get('/livres', [app\controllers\LivreController::class, 'liste']);
+
 	Flight::route('/test-db', function () {
     $db = Flight::db();
 
