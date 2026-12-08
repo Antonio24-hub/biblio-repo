@@ -67,13 +67,13 @@ return [
 	 **************************************/
 	'database' => [
 		// MySQL Example:
-		 'host'     => 'localhost',      // Database host (e.g., 'localhost', 'db.example.com')
+		/* 'host'     => 'localhost',      // Database host (e.g., 'localhost', 'db.example.com')
 		'dbname'   => 'tp_login',   // Database name (e.g., 'flightphp')
 		 'user'     => 'root',  // Database user (e.g., 'root')
-		 'password' => '',  // Database password (never commit real passwords)
+		 'password' => '',  // Database password (never commit real passwords)*/
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => __DIR__ . $ds . '..' . $ds . 'bibliotheque.sqlite', // Path to SQLite file
 	],
 
 	// Google OAuth Credentials

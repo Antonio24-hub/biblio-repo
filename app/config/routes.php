@@ -17,17 +17,19 @@ $router->group('', function(Router $router) use ($app) {
 		$app->render('welcome');
 	});*/
 
-	Flight::route('/test-db', function () {
-		$db = Flight::db();
-		$stmt = $db->query('SELECT 1');
-		echo 'Connexion MySQL OK';
-	});
 	//route pour le select
 	$router->get('/log', [ApiExampleController::class, 'renderHome']);
 
 	//bilan
 	$router->post('/se-connecter', [ApiExampleController::class, 'seConnecter']);
 
+	Flight::route('/test-db', function () {
+    $db = Flight::db();
+
+    $livres = $db->fetchAll("SELECT * FROM livre");
+
+    Flight::json($livres);
+});
 	
 
 
