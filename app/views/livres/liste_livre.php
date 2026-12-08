@@ -79,6 +79,35 @@
         </table>
 
     <?php endif; ?>
+    <?php if ($totalPages > 1): ?>
+
+        <div class="pagination">
+
+            <!-- Page précédente -->
+            <?php if ($page > 1): ?>
+                <a href="?page=<?= $page - 1 ?>">Précédent</a>
+            <?php endif; ?>
+
+            <!-- Numéros des pages -->
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+
+                <a
+                    href="?page=<?= $i ?>"
+                    class="<?= ($i == $page) ? 'active' : '' ?>"
+                >
+                    <?= $i ?>
+                </a>
+
+            <?php endfor; ?>
+
+            <!-- Page suivante -->
+            <?php if ($page < $totalPages): ?>
+                <a href="?page=<?= $page + 1 ?>">Suivant</a>
+            <?php endif; ?>
+
+        </div>
+
+    <?php endif; ?>
 
 </body>
 </html>

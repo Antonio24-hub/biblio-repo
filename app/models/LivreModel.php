@@ -10,7 +10,19 @@ class LivreModel
         $this->db = $db;
     }
 
-    public function getAll()
+
+
+      // Compter le nombre total de livres
+    public function getTotal()
+    {
+        $sql = "SELECT COUNT(*) AS total FROM livre";
+
+        $resultat = $this->db->fetchAll($sql);
+
+        return (int) $resultat[0]['total'];
+    }
+    
+    public function getAllPaginated($limite, $debut)
     {
         $sql = "SELECT
                     livre.id,
@@ -23,8 +35,9 @@ class LivreModel
                 FROM livre
                 INNER JOIN categorie
                     ON livre.id_categorie = categorie.id
-                ORDER BY livre.titre ASC";
+                ORDER BY livre.titre ASC
+                  LIMIT ? OFFSET ?";
 
-        return $this->db->fetchAll($sql);
+        return $this->db->fetchAll($sql, [$limite, $debut]);
     }
 }
