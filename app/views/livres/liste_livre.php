@@ -73,6 +73,12 @@
                         <td><?= htmlspecialchars($livre['quantite_totale']) ?></td>
 
                         <td><?= htmlspecialchars($livre['quantite_disponible']) ?></td>
+
+                        <td>
+                            <a href="/livre/detail/<?= $livre['id'] ?>">
+                                Voir détail
+                            </a>
+                        </td>
                     </tr>
 
                 <?php endforeach; ?>
