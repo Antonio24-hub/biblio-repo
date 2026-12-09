@@ -44,19 +44,82 @@ class LivreModel
         return $this->db->fetchAll($sql);
     }
 
-    // Compter le nombre total de livres
-    public function getTotal()
+    // Construire les conditions des filtres
+    private function construireFiltres($recherche, $categorie, $disponibilite)
     {
-        $sql = "SELECT COUNT(*) AS total FROM livre";
+        $conditions = [];
+        $parametres = [];
 
-        $resultat = $this->db->fetchAll($sql);
+        // Recherche par titre ou auteur
+        if ($recherche !== '') {
+            $conditions[] = "(
+                livre.titre LIKE ?
+                OR EXISTS (
+                    SELECT 1
+                    FROM livre_auteur
+                    INNER JOIN auteur
+                        ON auteur.id = livre_auteur.id_auteur
+                    WHERE livre_auteur.id_livre = livre.id
+                    AND auteur.nom LIKE ?
+                )
+            )";
+
+            $parametres[] = '%' . $recherche . '%';
+            $parametres[] = '%' . $recherche . '%';
+        }
+
+        // Filtre par catégorie
+        if ($categorie !== '') {
+            $conditions[] = "livre.id_categorie = ?";
+            $parametres[] = $categorie;
+        }
+
+        // Filtre par disponibilité
+        if ($disponibilite === 'disponible') {
+            $conditions[] = "livre.quantite_disponible > 0";
+        } elseif ($disponibilite === 'indisponible') {
+            $conditions[] = "livre.quantite_disponible = 0";
+        }
+
+        $where = '';
+
+        if (!empty($conditions)) {
+            $where = ' WHERE ' . implode(' AND ', $conditions);
+        }
+
+        return [$where, $parametres];
+    }
+
+    // Compter le nombre de livres selon les filtres
+    public function getTotal($recherche = '', $categorie = '', $disponibilite = '')
+    {
+        list($where, $parametres) = $this->construireFiltres(
+            $recherche,
+            $categorie,
+            $disponibilite
+        );
+
+        $sql = "SELECT COUNT(*) AS total FROM livre" . $where;
+
+        $resultat = $this->db->fetchAll($sql, $parametres);
 
         return (int) $resultat[0]['total'];
     }
 
-    // Récupérer les livres pour le catalogue
-    public function getAllPaginated($limite, $debut)
-    {
+    // Récupérer les livres avec pagination et filtres
+    public function getAllPaginated(
+        $limite,
+        $debut,
+        $recherche = '',
+        $categorie = '',
+        $disponibilite = ''
+    ) {
+        list($where, $parametres) = $this->construireFiltres(
+            $recherche,
+            $categorie,
+            $disponibilite
+        );
+
         $sql = "SELECT
                     livre.id,
                     livre.titre,
@@ -73,11 +136,15 @@ class LivreModel
                 LEFT JOIN livre_auteur
                     ON livre.id = livre_auteur.id_livre
                 LEFT JOIN auteur
-                    ON livre_auteur.id_auteur = auteur.id
-                GROUP BY livre.id
-                ORDER BY livre.titre ASC
-                LIMIT ? OFFSET ?";
+                    ON livre_auteur.id_auteur = auteur.id"
+                . $where .
+                " GROUP BY livre.id
+                  ORDER BY livre.titre ASC
+                  LIMIT ? OFFSET ?";
 
-        return $this->db->fetchAll($sql, [$limite, $debut]);
+        $parametres[] = $limite;
+        $parametres[] = $debut;
+
+        return $this->db->fetchAll($sql, $parametres);
     }
 }

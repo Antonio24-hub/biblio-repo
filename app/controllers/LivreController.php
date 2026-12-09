@@ -21,7 +21,7 @@ class LivreController
         );
     }
 
-     public function creation()
+    public function creation()
     {
         $categories = $this->livreModel->getCategories();
 
@@ -32,8 +32,7 @@ class LivreController
         ]);
     }
 
-
-     public function ajouter()
+    public function ajouter()
     {
         $donnees = Flight::request()->data->getData();
 
@@ -54,7 +53,22 @@ class LivreController
 
     public function liste()
     {
-        $limite = 5;
+        $limite = 4;
+
+        // Récupérer les filtres
+        $recherche = trim($_GET['q'] ?? '');
+        $categorie = $_GET['categorie'] ?? '';
+        $disponibilite = $_GET['disponibilite'] ?? '';
+
+        // Vérifier la catégorie
+        if (!ctype_digit((string) $categorie)) {
+            $categorie = '';
+        }
+
+        // Vérifier la disponibilité
+        if (!in_array($disponibilite, ['disponible', 'indisponible', ''])) {
+            $disponibilite = '';
+        }
 
         // Récupérer le numéro de page
         $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
@@ -63,13 +77,17 @@ class LivreController
             $page = 1;
         }
 
-        // Compter le nombre total de livres
-        $totalLivres = $this->livreModel->getTotal();
+        // Compter les livres selon les filtres
+        $totalLivres = $this->livreModel->getTotal(
+            $recherche,
+            $categorie,
+            $disponibilite
+        );
 
         // Calculer le nombre total de pages
         $totalPages = (int) ceil($totalLivres / $limite);
 
-        // Éviter de demander une page inexistante
+        // Éviter une page inexistante
         if ($totalPages > 0 && $page > $totalPages) {
             $page = $totalPages;
         }
@@ -77,10 +95,13 @@ class LivreController
         // Calculer la position de départ
         $debut = ($page - 1) * $limite;
 
-        // Récupérer les livres de la page
+        // Récupérer les livres filtrés
         $livres = $this->livreModel->getAllPaginated(
             $limite,
-            $debut
+            $debut,
+            $recherche,
+            $categorie,
+            $disponibilite
         );
 
         // Envoyer les données à la vue
@@ -88,8 +109,11 @@ class LivreController
             'livres' => $livres,
             'page' => $page,
             'totalPages' => $totalPages,
-            'totalLivres' => $totalLivres
+            'totalLivres' => $totalLivres,
+            'categories' => $this->livreModel->getCategories(),
+            'recherche' => $recherche,
+            'categorieSelectionnee' => $categorie,
+            'disponibiliteSelectionnee' => $disponibilite
         ]);
     }
-
 }
