@@ -84,3 +84,20 @@ CREATE TABLE reservation (
     FOREIGN KEY (id_statut) REFERENCES statut(id)
 );
 
+
+CREATE TABLE livre_detail (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_livre INTEGER NOT NULL UNIQUE,
+    description TEXT,
+    informations_complementaires TEXT,
+    FOREIGN KEY (id_livre) REFERENCES livre(id)
+);
+
+CREATE TABLE disponibilite_livre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_livre INTEGER NOT NULL UNIQUE,
+    statut TEXT NOT NULL DEFAULT 'Disponible',
+    remarque TEXT,
+    date_mise_a_jour TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_livre) REFERENCES livre(id)
+);
