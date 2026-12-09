@@ -106,5 +106,3 @@ CREATE TABLE disponibilite_livre (
 ALTER TABLE livre ADD COLUMN image TEXT;
 
 PRAGMA table_info(livre);
-
-.exit
