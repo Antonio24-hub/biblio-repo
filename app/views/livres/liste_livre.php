@@ -52,6 +52,7 @@
                     <th>Catégorie</th>
                     <th>Quantité totale</th>
                     <th>Disponible</th>
+                    <th>Détail</th>
                 </tr>
             </thead>
 

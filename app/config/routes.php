@@ -1,9 +1,11 @@
 <?php
-
+use Flight;
 use app\controllers\ApiExampleController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
+use app\controllers\LivreDetailController;
+
 
 /** 
  * @var Router $router 
@@ -34,6 +36,11 @@ $router->group('', function(Router $router) use ($app) {
 
     Flight::json($livres);
 });
+
+	$router->get('/livre/detail/@id', [
+    LivreDetailController::class,
+    'detail'
+]);
 	
 
 
