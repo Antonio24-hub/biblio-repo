@@ -9,9 +9,16 @@ PRAGMA foreign_keys = ON;
 INSERT INTO role (nom) VALUES
 ('ADMINISTRATEUR'),
 ('GESTIONNAIRE'),
-('UTILISATEUR');
+('UTILISATEUR'),
+('VISITEUR');
 
-
+-- 2. UTILISATEURS DE TEST
+-- mots de passe : visiteur123, utilisateur123, gestionnaire123, admin123
+INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES
+('Visiteur', 'Test', 'visiteur@biblio.test', '$2y$10$EZ1/WlM.uXm5EseE/yrpeOl362BvloyhnGL5nPvmM1sTZj5aXfwCG', (SELECT id FROM role WHERE nom = 'VISITEUR')),
+('Utilisateur', 'Test', 'utilisateur@biblio.test', '$2y$10$ngBG28NBcos0nUNLSbbdO.8/xvkdrkthIW918RP750n6fuGjxc/om', (SELECT id FROM role WHERE nom = 'UTILISATEUR')),
+('Gestionnaire', 'Test', 'gestionnaire@biblio.test', '$2y$10$U05Efw00GHmxoy94Jya6SObUSdpPzegGo/IxLP6TW4cV4fmATmeQC', (SELECT id FROM role WHERE nom = 'GESTIONNAIRE')),
+('Admin', 'Test', 'admin@biblio.test', '$2y$10$02NeF21CyiK8ucVDsBQVBuvyB6jzNbIeSxHEnnSxfmJd8DFUXx8ha', (SELECT id FROM role WHERE nom = 'ADMINISTRATEUR'));
 
 -- 3. CATEGORIES
 INSERT INTO categorie (nom) VALUES
@@ -19,6 +26,19 @@ INSERT INTO categorie (nom) VALUES
 ('Informatique'),
 ('Histoire'),
 ('Science');
+
+-- 3b. PRODUITS ET CATEGORIES DU MODULE NIVEAU 2
+INSERT INTO category (name) VALUES
+('Roman'),
+('Informatique'),
+('Histoire'),
+('Science');
+
+INSERT INTO product (name, description, price, stock, category_id) VALUES
+('Les Misérables', 'Roman historique de Victor Hugo', 25.50, 5, (SELECT id FROM category WHERE name = 'Roman')),
+('Clean Code', 'Guide de programmation professionnelle', 39.90, 8, (SELECT id FROM category WHERE name = 'Informatique')),
+('Histoire de Madagascar', 'Ouvrage sur l’histoire malgache', 18.00, 3, (SELECT id FROM category WHERE name = 'Histoire')),
+('Une brève histoire du temps', 'Introduction populaire à la cosmologie', 22.00, 6, (SELECT id FROM category WHERE name = 'Science'));
 
 -- 4. LIVRES
 INSERT INTO livre (

@@ -33,6 +33,8 @@ $queryPagination = http_build_query($parametresPagination);
             <a class="logo" href="/">BIBLIO<span>RUN</span></a>
             <nav class="navigation">
                 <a href="/" class="active">Livres</a>
+                <a href="/produits">Produits</a>
+                <a href="/categories">Catégories</a>
                 <?php if (!empty($_SESSION['utilisateur'])): ?>
                     <?php if (in_array($_SESSION['utilisateur']['role'], ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)): ?>
                         <a href="/clients">Clients</a>

@@ -16,6 +16,24 @@ CREATE TABLE utilisateur (
     FOREIGN KEY (id_role) REFERENCES role(id)
 );
 
+CREATE TABLE category (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE product (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT,
+    price REAL NOT NULL DEFAULT 0,
+    stock INTEGER NOT NULL DEFAULT 0,
+    category_id INTEGER NOT NULL,
+    image TEXT,
+    FOREIGN KEY (category_id) REFERENCES category(id) ON UPDATE CASCADE,
+    CHECK (price >= 0),
+    CHECK (stock >= 0)
+);
+
 CREATE TABLE categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL UNIQUE
