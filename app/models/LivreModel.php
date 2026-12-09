@@ -37,6 +37,24 @@ class LivreModel
         return true;
     }
 
+    public function find(int $id)
+    {
+        $sql = 'SELECT * FROM livre WHERE id = ?';
+        $resultats = $this->db->fetchAll($sql, [$id]);
+        return $resultats[0] ?? null;
+    }
+
+    public function modifier(int $id, array $data): bool
+    {
+        $sql = 'UPDATE livre SET titre=?, isbn=?, annee_publication=?, quantite_totale=?, quantite_disponible=?, id_categorie=?, image=? WHERE id=?';
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            $data['titre'], $data['isbn'], $data['annee_publication'],
+            (int)$data['quantite_totale'], (int)$data['quantite_disponible'],
+            (int)$data['id_categorie'], $data['image'] ?? null, $id
+        ]);
+    }
+
     public function getCategories()
     {
         $sql = "SELECT id, nom FROM categorie ORDER BY nom ASC";

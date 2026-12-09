@@ -36,11 +36,19 @@ $queryPagination = http_build_query($parametresPagination);
                 <a href="/produits">Produits</a>
                 <a href="/categories">Catégories</a>
                 <?php if (!empty($_SESSION['utilisateur'])): ?>
-                    <?php if (in_array($_SESSION['utilisateur']['role'], ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)): ?>
-                        <a href="/clients">Clients</a>
+                    <?php if ($_SESSION['utilisateur']['role'] === 'GESTIONNAIRE'): ?>
                         <a href="/livres/creation">Ajouter</a>
+                        <a href="/emprunts/gestion">Emprunts</a>
+                        <a href="/administration/statistiques">Statistiques</a>
+                    <?php endif; ?>
+                    <?php if ($_SESSION['utilisateur']['role'] === 'ADMINISTRATEUR'): ?>
+                        <a href="/clients">Utilisateurs</a>
+                        <a href="/administration/regles">Règles</a>
+                        <a href="/administration/statistiques">Statistiques</a>
                     <?php endif; ?>
                     <span class="user-badge"><?= htmlspecialchars($_SESSION['utilisateur']['prenom']) ?></span>
+                    <?php if (in_array($_SESSION['utilisateur']['role'], ['UTILISATEUR','GESTIONNAIRE','ADMINISTRATEUR'], true)): ?><a href="/reservations">Réservations</a><?php endif; ?>
+                    <?php if ($_SESSION['utilisateur']['role'] === 'UTILISATEUR'): ?><a href="/emprunts">Mes emprunts</a><?php endif; ?>
                     <a href="/auth/deconnexion">Déconnexion</a>
                 <?php else: ?>
                     <a href="/auth/connexion">Connexion</a>

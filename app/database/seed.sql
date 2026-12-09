@@ -12,13 +12,14 @@ INSERT INTO role (nom) VALUES
 ('UTILISATEUR'),
 ('VISITEUR');
 
--- 2. UTILISATEURS DE TEST
--- mots de passe : visiteur123, utilisateur123, gestionnaire123, admin123
+-- 2. Comptes administrateur et gestionnaire
 INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES
-('Visiteur', 'Test', 'visiteur@biblio.test', '$2y$10$EZ1/WlM.uXm5EseE/yrpeOl362BvloyhnGL5nPvmM1sTZj5aXfwCG', (SELECT id FROM role WHERE nom = 'VISITEUR')),
-('Utilisateur', 'Test', 'utilisateur@biblio.test', '$2y$10$ngBG28NBcos0nUNLSbbdO.8/xvkdrkthIW918RP750n6fuGjxc/om', (SELECT id FROM role WHERE nom = 'UTILISATEUR')),
-('Gestionnaire', 'Test', 'gestionnaire@biblio.test', '$2y$10$U05Efw00GHmxoy94Jya6SObUSdpPzegGo/IxLP6TW4cV4fmATmeQC', (SELECT id FROM role WHERE nom = 'GESTIONNAIRE')),
-('Admin', 'Test', 'admin@biblio.test', '$2y$10$02NeF21CyiK8ucVDsBQVBuvyB6jzNbIeSxHEnnSxfmJd8DFUXx8ha', (SELECT id FROM role WHERE nom = 'ADMINISTRATEUR'));
+('Administrateur', 'Principal', 'admin@gmail.com', '$2y$10$eqoYgzehV8KTTUEOGIDjb.RRR828pjL42/pylSXgnEnf..Xqjr7Lm', (SELECT id FROM role WHERE nom = 'ADMINISTRATEUR')),
+('Gestionnaire', 'Principal', 'gestionnaire@gmail.com', '$2y$10$7/DysCuRGwykBg.DRMEZHOqwNOq/OBzyz.E09INI9vRC9B0GR7JuO', (SELECT id FROM role WHERE nom = 'GESTIONNAIRE'));
+
+INSERT INTO client (id_utilisateur, nom, prenom, email)
+SELECT id, nom, prenom, email FROM utilisateur
+WHERE email IN ('admin@gmail.com', 'gestionnaire@gmail.com');
 
 -- 3. CATEGORIES
 INSERT INTO categorie (nom) VALUES
@@ -77,4 +78,9 @@ INSERT INTO statut (libelle, description) VALUES
 ('VALIDEE', 'La reservation a ete acceptee'),
 ('ANNULEE', 'La reservation a ete annulee'),
 ('TERMINEE', 'La reservation est cloturee');
+
+INSERT OR IGNORE INTO regle (cle, valeur) VALUES
+('duree_emprunt_jours', '14'),
+('limite_emprunts_utilisateur', '3'),
+('reservation_active_jours', '7');
 

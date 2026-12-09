@@ -17,6 +17,7 @@
     <?php endif; ?>
 
     <form method="post" action="/auth/register">
+        <input type="hidden" name="livre_id" value="<?= (int) ($livreId ?? 0) ?>">
         <label>Nom
             <input name="nom" value="<?= htmlspecialchars($ancien['nom'] ?? '') ?>" required>
         </label>
@@ -40,7 +41,7 @@
         <?php endif; ?>
 
         <label>Mot de passe
-            <input type="password" name="mot_de_passe" minlength="8" required>
+            <input type="password" name="mot_de_passe" minlength="8" autocomplete="new-password" required>
         </label>
         <?php if (isset($erreurs['mot_de_passe'])): ?>
             <small><?= htmlspecialchars($erreurs['mot_de_passe']) ?></small>

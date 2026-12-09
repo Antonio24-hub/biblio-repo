@@ -23,6 +23,7 @@ class LivreController
 
     public function creation()
     {
+        $this->requireGestionnaire();
         $categories = $this->livreModel->getCategories();
 
         Flight::render('livres/creation_livre.php', [
@@ -34,6 +35,7 @@ class LivreController
 
     public function ajouter()
     {
+        $this->requireGestionnaire();
         $donnees = Flight::request()->data->getData();
 
         $resultat = $this->livreMetier->creerLivre($donnees);
@@ -49,6 +51,49 @@ class LivreController
         }
 
         Flight::redirect('/livres');
+    }
+
+    public function modifierForm($id)
+    {
+        $this->requireGestionnaire();
+        $livre = $this->livreModel->find((int)$id);
+        if (!$livre) Flight::halt(404, 'Livre introuvable');
+        Flight::render('livres/modification_livre.php', [
+            'livre' => $livre,
+            'categories' => $this->livreModel->getCategories(),
+            'erreurs' => []
+        ]);
+    }
+
+    public function modifier($id)
+    {
+        $this->requireGestionnaire();
+        $data = Flight::request()->data->getData();
+        $livre = array_merge($data, ['id' => (int)$id]);
+        $erreurs = [];
+        if (trim((string)($data['titre'] ?? '')) === '') $erreurs['titre'] = 'Le titre est obligatoire.';
+        $total = filter_var($data['quantite_totale'] ?? null, FILTER_VALIDATE_INT);
+        $disponible = filter_var($data['quantite_disponible'] ?? null, FILTER_VALIDATE_INT);
+        if ($total === false || (int)$total < 0) $erreurs['quantite_totale'] = 'Quantité totale invalide.';
+        if ($disponible === false || (int)$disponible < 0 || (int)$disponible > (int)$total) $erreurs['quantite_disponible'] = 'Quantité disponible invalide.';
+        if ($erreurs) {
+            Flight::render('livres/modification_livre.php', ['livre'=>$livre,'categories'=>$this->livreModel->getCategories(),'erreurs'=>$erreurs]);
+            return;
+        }
+        $this->livreModel->modifier((int)$id, [
+            'titre'=>trim($data['titre']), 'isbn'=>trim($data['isbn'] ?? '') ?: null,
+            'annee_publication'=>($data['annee_publication'] !== '' ? (int)$data['annee_publication'] : null),
+            'quantite_totale'=>(int)$total, 'quantite_disponible'=>(int)$disponible,
+            'id_categorie'=>(int)$data['id_categorie'], 'image'=>trim($data['image'] ?? '') ?: null
+        ]);
+        Flight::redirect('/livres?success=1');
+    }
+
+    private function requireGestionnaire()
+    {
+        if (($_SESSION['utilisateur']['role'] ?? null) !== 'GESTIONNAIRE') {
+            Flight::halt(403, 'Ajout et modification réservés aux gestionnaires.');
+        }
     }
 
     public function liste()

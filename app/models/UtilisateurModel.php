@@ -36,7 +36,7 @@ class UtilisateurModel
 
     public function findById(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT u.id, u.nom, u.prenom, u.email, u.id_role, r.nom AS role FROM utilisateur u JOIN role r ON r.id = u.id_role WHERE u.id = ?');
+        $stmt = $this->db->prepare('SELECT u.id, u.nom, u.prenom, u.email, u.id_role, r.nom AS role, c.id AS client_id, c.date_inscription FROM utilisateur u JOIN role r ON r.id = u.id_role LEFT JOIN client c ON c.id_utilisateur = u.id WHERE u.id = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
 
@@ -45,7 +45,7 @@ class UtilisateurModel
 
     public function all(): array
     {
-        return $this->db->query('SELECT u.id, u.nom, u.prenom, u.email, r.nom AS role FROM utilisateur u JOIN role r ON r.id = u.id_role ORDER BY u.nom, u.prenom')->fetchAll();
+        return $this->db->query('SELECT u.id, u.nom, u.prenom, u.email, r.nom AS role, c.id AS client_id, c.date_inscription FROM utilisateur u JOIN role r ON r.id = u.id_role LEFT JOIN client c ON c.id_utilisateur = u.id ORDER BY u.nom, u.prenom')->fetchAll();
     }
 
     public function create(array $data): int
@@ -59,20 +59,36 @@ class UtilisateurModel
             (int) $data['id_role'],
         ]);
 
-        return (int) $this->db->lastInsertId();
+        $userId = (int) $this->db->lastInsertId();
+        $clientStmt = $this->db->prepare('INSERT INTO client (id_utilisateur, nom, prenom, email) VALUES (?, ?, ?, ?)');
+        $clientStmt->execute([$userId, trim($data['nom']), trim($data['prenom']), mb_strtolower(trim($data['email']))]);
+
+        return $userId;
     }
 
     public function update(int $id, array $data): bool
     {
         $stmt = $this->db->prepare('UPDATE utilisateur SET nom = ?, prenom = ?, email = ?, id_role = ? WHERE id = ?');
 
-        return $stmt->execute([
+        $ok = $stmt->execute([
             trim($data['nom']),
             trim($data['prenom']),
             mb_strtolower(trim($data['email'])),
             (int) $data['id_role'],
             $id,
         ]);
+        if ($ok) {
+            $clientStmt = $this->db->prepare('UPDATE client SET nom=?, prenom=?, email=? WHERE id_utilisateur=?');
+            $clientStmt->execute([trim($data['nom']), trim($data['prenom']), mb_strtolower(trim($data['email'])), $id]);
+        }
+
+        return $ok;
+    }
+
+    public function ensureClient(int $id): void
+    {
+        $stmt = $this->db->prepare('INSERT INTO client (id_utilisateur, nom, prenom, email) SELECT id, nom, prenom, email FROM utilisateur WHERE id=? ON CONFLICT(id_utilisateur) DO UPDATE SET nom=excluded.nom, prenom=excluded.prenom, email=excluded.email');
+        $stmt->execute([$id]);
     }
 
     public function updatePassword(int $id, string $password): bool

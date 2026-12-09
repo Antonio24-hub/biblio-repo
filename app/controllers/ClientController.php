@@ -100,8 +100,8 @@ class ClientController
     private function requireWriteRole(): void
     {
         $role = $_SESSION['utilisateur']['role'] ?? null;
-        if (!in_array($role, ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)) {
-            Flight::halt(403, 'Accès réservé aux administrateurs et gestionnaires.');
+        if (!in_array($role, ['GESTIONNAIRE', 'ADMINISTRATEUR'], true)) {
+            Flight::halt(403, 'Gestion des comptes réservée aux gestionnaires et administrateurs.');
         }
     }
 

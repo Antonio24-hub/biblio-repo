@@ -19,10 +19,12 @@ class AuthController
     public function registerForm(): void
     {
         if (isset($_SESSION['utilisateur'])) {
-            Flight::redirect('/livres');
+            $livreId = (int) ($_GET['livre'] ?? 0);
+            Flight::redirect($livreId > 0 ? '/emprunts/creation/' . $livreId : '/livres');
             return;
         }
-        Flight::render('auth/register', ['erreurs' => [], 'ancien' => []]);
+        $livreId = (int) ($_GET['livre'] ?? 0);
+        Flight::render('auth/register', ['erreurs' => [], 'ancien' => [], 'livreId' => $livreId]);
     }
 
     public function register(): void
@@ -35,7 +37,7 @@ class AuthController
         }
 
         if ($erreurs) {
-            Flight::render('auth/register', ['erreurs' => $erreurs, 'ancien' => $data]);
+            Flight::render('auth/register', ['erreurs' => $erreurs, 'ancien' => $data, 'livreId' => (int) ($data['livre_id'] ?? 0)]);
             return;
         }
 
@@ -60,16 +62,31 @@ class AuthController
             'email' => mb_strtolower(trim($data['email'])),
             'role' => 'UTILISATEUR',
         ];
-        Flight::redirect('/livres');
+        $livreId = (int) ($data['livre_id'] ?? 0);
+        if ($livreId > 0) {
+            Flight::redirect('/emprunts/creation/' . $livreId);
+        } else {
+            Flight::redirect('/livres');
+        }
     }
 
     public function loginForm(): void
     {
         if (isset($_SESSION['utilisateur'])) {
-            Flight::redirect('/livres');
+            $livreId = (int) ($_GET['livre'] ?? 0);
+            if ($livreId > 0) {
+                Flight::redirect('/emprunts/creation/' . $livreId);
+            } elseif ($_SESSION['utilisateur']['role'] === 'ADMINISTRATEUR') {
+                Flight::redirect('/administration/statistiques');
+            } elseif ($_SESSION['utilisateur']['role'] === 'GESTIONNAIRE') {
+                Flight::redirect('/emprunts/gestion');
+            } else {
+                Flight::redirect('/livres');
+            }
             return;
         }
-        Flight::render('auth/connexion', ['erreur' => null, 'ancien' => []]);
+        $livreId = (int) ($_GET['livre'] ?? 0);
+        Flight::render('auth/connexion', ['erreur' => null, 'ancien' => [], 'livreId' => $livreId]);
     }
 
     public function login(): void
@@ -83,11 +100,13 @@ class AuthController
             Flight::render('auth/connexion', [
                 'erreur' => 'Email ou mot de passe incorrect.',
                 'ancien' => ['email' => $email],
+                'livreId' => (int) ($data['livre_id'] ?? 0),
             ]);
             return;
         }
 
         session_regenerate_id(true);
+        $this->model->ensureClient((int) $user['id']);
         $_SESSION['utilisateur'] = [
             'id' => (int) $user['id'],
             'nom' => $user['nom'],
@@ -95,7 +114,16 @@ class AuthController
             'email' => $user['email'],
             'role' => $user['role'],
         ];
-        Flight::redirect('/livres');
+        $livreId = (int) ($data['livre_id'] ?? 0);
+        if ($livreId > 0) {
+            Flight::redirect('/emprunts/creation/' . $livreId);
+        } elseif ($_SESSION['utilisateur']['role'] === 'ADMINISTRATEUR') {
+            Flight::redirect('/administration/statistiques');
+        } elseif ($_SESSION['utilisateur']['role'] === 'GESTIONNAIRE') {
+            Flight::redirect('/emprunts/gestion');
+        } else {
+            Flight::redirect('/livres');
+        }
     }
 
     public function logout(): void

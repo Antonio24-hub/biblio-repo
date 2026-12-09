@@ -33,6 +33,7 @@ function afficher($valeur)
                 <?php if (in_array($_SESSION['utilisateur']['role'], ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)): ?>
                     <a href="/clients">Clients</a>
                 <?php endif; ?>
+                <a href="/emprunts">Mes emprunts</a>
                 <a href="/auth/deconnexion">Déconnexion</a>
             <?php else: ?>
                 <a href="/auth/connexion">Connexion</a>
@@ -90,9 +91,29 @@ function afficher($valeur)
                     </p>
                 </div>
 
-                <a href="/livres" class="bouton-retour">
-                    Retour au catalogue
-                </a>
+                <div class="form-actions">
+                    <?php if ((int) $livre['quantite_disponible'] > 0): ?>
+                        <?php if (!empty($_SESSION['utilisateur'])):
+                        $role=$_SESSION['utilisateur']['role']; ?>
+                        <?php if ($role === 'UTILISATEUR'): ?>
+                            <a href="/emprunts/creation/<?= (int) $livre['id'] ?>" class="bouton-retour">Demander un emprunt</a>
+                        <?php endif; ?>
+                        <?php if ($role === 'UTILISATEUR'): ?>
+                            <form method="post" action="/reservations/creation/<?= (int) $livre['id'] ?>"><button type="submit" class="bouton-retour">Réserver</button></form>
+                        <?php endif; ?>
+                        <?php else: ?>
+                            <a href="/auth/register?livre=<?= (int) $livre['id'] ?>" class="bouton-retour">
+                                Demander un emprunt
+                            </a>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <?php if (!empty($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] === 'GESTIONNAIRE'): ?>
+                        <a href="/livres/modifier/<?= (int) $livre['id'] ?>" class="bouton-retour">Modifier le livre</a>
+                    <?php endif; ?>
+                    <a href="/livres" class="bouton-retour bouton-retour-secondaire">
+                        Retour au catalogue
+                    </a>
+                </div>
 
             </div>
 

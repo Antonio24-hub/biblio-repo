@@ -10,6 +10,9 @@ use app\controllers\ClientController;
 use app\middlewares\AuthMiddleware;
 use app\controllers\ProductController;
 use app\controllers\CategoryController;
+use app\controllers\EmpruntController;
+use app\controllers\ReservationController;
+use app\controllers\AdministrationController;
 
 
 /** 
@@ -54,8 +57,30 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/creation', [CategoryController::class, 'create']);
 	}, [AuthMiddleware::class]);
 
+	// Emprunts réservés aux comptes connectés
+	$router->group('/emprunts', function(Router $router) {
+		$router->get('', [EmpruntController::class, 'index']);
+		$router->get('/creation/@livreId:[0-9]+', [EmpruntController::class, 'createForm']);
+		$router->post('/creation', [EmpruntController::class, 'create']);
+	}, [AuthMiddleware::class]);
+
+	$router->get('/emprunts/gestion', [EmpruntController::class, 'gestion']);
+	$router->post('/emprunts/accepter/@id:[0-9]+', [EmpruntController::class, 'valider']);
+	$router->post('/emprunts/refuser/@id:[0-9]+', [EmpruntController::class, 'refuser']);
+	$router->post('/emprunts/retour/@id:[0-9]+', [EmpruntController::class, 'retour']);
+	$router->get('/administration/emprunts', [EmpruntController::class, 'administration']);
+
+	$router->get('/reservations', [ReservationController::class, 'index']);
+	$router->post('/reservations/creation/@livreId:[0-9]+', [ReservationController::class, 'create']);
+
+	$router->get('/administration/statistiques', [AdministrationController::class, 'statistiques']);
+	$router->get('/administration/regles', [AdministrationController::class, 'regles']);
+	$router->post('/administration/regles', [AdministrationController::class, 'updateRegles']);
+
 	$router->get('/livres/creation', [app\controllers\LivreController::class, 'creation']);
 	$router->post('/livres/ajouter', [app\controllers\LivreController::class, 'ajouter']);
+	$router->get('/livres/modifier/@id:[0-9]+', [app\controllers\LivreController::class, 'modifierForm']);
+	$router->post('/livres/modifier/@id:[0-9]+', [app\controllers\LivreController::class, 'modifier']);
 	//route pour le select
 	$router->get('/log', [ApiExampleController::class, 'renderHome']);
 

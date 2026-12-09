@@ -16,6 +16,16 @@ CREATE TABLE utilisateur (
     FOREIGN KEY (id_role) REFERENCES role(id)
 );
 
+CREATE TABLE client (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    date_inscription TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE CASCADE
+);
+
 CREATE TABLE category (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
@@ -74,9 +84,12 @@ CREATE TABLE emprunt (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER NOT NULL,
     id_livre INTEGER NOT NULL,
-    date_emprunt TEXT NOT NULL,
-    date_retour_prevue TEXT NOT NULL,
+    date_emprunt TEXT,
+    date_retour_prevue TEXT,
     date_retour TEXT,
+    statut TEXT NOT NULL DEFAULT 'EN_ATTENTE',
+    date_demande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_validation TEXT,
 
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id),
     FOREIGN KEY (id_livre) REFERENCES livre(id),
@@ -88,6 +101,11 @@ CREATE TABLE statut (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE,
     description TEXT
+);
+
+CREATE TABLE regle (
+    cle TEXT PRIMARY KEY,
+    valeur TEXT NOT NULL
 );
 
 CREATE TABLE reservation (
@@ -124,3 +142,13 @@ CREATE TABLE disponibilite_livre (
 ALTER TABLE livre ADD COLUMN image TEXT;
 
 PRAGMA table_info(livre);
+
+
+Admin
+admin@gmail.com admin123 
+
+Utilisateur
+dupont@gmail.com dupont12345
+
+Gestionnaire
+gestionnaire@gmail.com gestionnnaire123

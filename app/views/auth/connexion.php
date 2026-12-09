@@ -17,12 +17,13 @@
     <?php endif; ?>
 
     <form method="post" action="/auth/connexion">
+        <input type="hidden" name="livre_id" value="<?= (int) ($livreId ?? 0) ?>">
         <label>Email
             <input type="email" name="email"
                    value="<?= htmlspecialchars($ancien['email'] ?? '') ?>" required>
         </label>
         <label>Mot de passe
-            <input type="password" name="mot_de_passe" required>
+            <input type="password" name="mot_de_passe" autocomplete="current-password" required>
         </label>
         <button class="btn btn-primary" type="submit">Se connecter</button>
     </form>
