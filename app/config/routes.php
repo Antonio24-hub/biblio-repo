@@ -89,6 +89,11 @@ $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/livres', [app\controllers\LivreController::class, 'liste']);
 
+	// point d'entrée sur l'application
+	Flight::route('GET /', function () {
+    Flight::render('index.php');
+	});
+
 	Flight::route('/test-db', function () {
     $db = Flight::db();
 
