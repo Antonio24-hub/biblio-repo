@@ -101,3 +101,10 @@ CREATE TABLE disponibilite_livre (
     date_mise_a_jour TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_livre) REFERENCES livre(id)
 );
+
+
+ALTER TABLE livre ADD COLUMN image TEXT;
+
+PRAGMA table_info(livre);
+
+.exit
