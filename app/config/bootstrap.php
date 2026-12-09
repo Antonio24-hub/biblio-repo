@@ -16,6 +16,10 @@ if(file_exists(__DIR__. $ds . 'config.php') === false) {
 // This is important as it connects any static calls to the same $app object
 $app = Flight::app();
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+	session_start();
+}
+
 /*
  * Load the config file
  * P.S. When you require a php file and that file returns an array, the array

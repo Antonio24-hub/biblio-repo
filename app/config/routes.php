@@ -5,6 +5,9 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\LivreDetailController;
+use app\controllers\AuthController;
+use app\controllers\ClientController;
+use app\middlewares\AuthMiddleware;
 
 
 /** 
@@ -15,9 +18,22 @@ use app\controllers\LivreDetailController;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
 
-	/*$router->get('/', function() use ($app) {
-		$app->render('welcome');
-	});*/
+	$router->get('/', [app\controllers\LivreController::class, 'liste']);
+	$router->get('/auth/register', [AuthController::class, 'registerForm']);
+	$router->post('/auth/register', [AuthController::class, 'register']);
+	$router->get('/auth/connexion', [AuthController::class, 'loginForm']);
+	$router->post('/auth/connexion', [AuthController::class, 'login']);
+	$router->get('/auth/deconnexion', [AuthController::class, 'logout']);
+
+	$router->group('/clients', function(Router $router) {
+		$router->get('', [ClientController::class, 'index']);
+		$router->get('/creation', [ClientController::class, 'createForm']);
+		$router->post('/creation', [ClientController::class, 'create']);
+		$router->get('/detail/@id:[0-9]+', [ClientController::class, 'detail']);
+		$router->get('/modifier/@id:[0-9]+', [ClientController::class, 'editForm']);
+		$router->post('/modifier/@id:[0-9]+', [ClientController::class, 'update']);
+		$router->post('/supprimer/@id:[0-9]+', [ClientController::class, 'delete']);
+	}, [AuthMiddleware::class]);
 
 	$router->get('/livres/creation', [app\controllers\LivreController::class, 'creation']);
 	$router->post('/livres/ajouter', [app\controllers\LivreController::class, 'ajouter']);

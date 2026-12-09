@@ -25,8 +25,19 @@ function afficher($valeur)
 <body>
 
     <header class="entete">
-        <a href="/livres" class="logo">Ma Bibliothèque</a>
-        <a href="/livres" class="lien-retour">Catalogue</a>
+        <a href="/" class="logo">BIBLIO<span>RUN</span></a>
+        <nav class="navigation">
+            <a href="/">Livres</a>
+            <?php if (!empty($_SESSION['utilisateur'])): ?>
+                <?php if (in_array($_SESSION['utilisateur']['role'], ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)): ?>
+                    <a href="/clients">Clients</a>
+                <?php endif; ?>
+                <a href="/auth/deconnexion">Déconnexion</a>
+            <?php else: ?>
+                <a href="/auth/connexion">Connexion</a>
+                <a class="bouton-signup" href="/auth/register">Sign up</a>
+            <?php endif; ?>
+        </nav>
     </header>
 
     <main>

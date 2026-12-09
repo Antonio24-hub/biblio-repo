@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\models;
+
+use PDO;
+
+class UtilisateurModel
+{
+    public function __construct(private PDO $db)
+    {
+    }
+
+    public function getRoleId(string $nom): ?int
+    {
+        $stmt = $this->db->prepare('SELECT id FROM role WHERE nom = ?');
+        $stmt->execute([strtoupper($nom)]);
+        $row = $stmt->fetch();
+
+        if ($row === false) {
+            return null;
+        }
+
+        return (int) $row['id'];
+    }
+
+    public function findByEmail(string $email): ?array
+    {
+        $stmt = $this->db->prepare('SELECT u.*, r.nom AS role FROM utilisateur u JOIN role r ON r.id = u.id_role WHERE u.email = ? LIMIT 1');
+        $stmt->execute([mb_strtolower(trim($email))]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
+    public function findById(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT u.id, u.nom, u.prenom, u.email, u.id_role, r.nom AS role FROM utilisateur u JOIN role r ON r.id = u.id_role WHERE u.id = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
+    public function all(): array
+    {
+        return $this->db->query('SELECT u.id, u.nom, u.prenom, u.email, r.nom AS role FROM utilisateur u JOIN role r ON r.id = u.id_role ORDER BY u.nom, u.prenom')->fetchAll();
+    }
+
+    public function create(array $data): int
+    {
+        $stmt = $this->db->prepare('INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([
+            trim($data['nom']),
+            trim($data['prenom']),
+            mb_strtolower(trim($data['email'])),
+            password_hash($data['mot_de_passe'], PASSWORD_DEFAULT),
+            (int) $data['id_role'],
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function update(int $id, array $data): bool
+    {
+        $stmt = $this->db->prepare('UPDATE utilisateur SET nom = ?, prenom = ?, email = ?, id_role = ? WHERE id = ?');
+
+        return $stmt->execute([
+            trim($data['nom']),
+            trim($data['prenom']),
+            mb_strtolower(trim($data['email'])),
+            (int) $data['id_role'],
+            $id,
+        ]);
+    }
+
+    public function updatePassword(int $id, string $password): bool
+    {
+        $stmt = $this->db->prepare('UPDATE utilisateur SET mot_de_passe = ? WHERE id = ?');
+
+        return $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+    }
+
+    public function delete(int $id): bool
+    {
+        $stmt = $this->db->prepare('DELETE FROM utilisateur WHERE id = ?');
+
+        return $stmt->execute([$id]);
+    }
+
+    public function roles(): array
+    {
+        return $this->db->query("SELECT id, nom FROM role WHERE nom IN ('ADMINISTRATEUR', 'GESTIONNAIRE', 'UTILISATEUR') ORDER BY id")->fetchAll();
+    }
+}

@@ -30,8 +30,21 @@ $queryPagination = http_build_query($parametresPagination);
 
     <header class="entete">
         <div class="entete-contenu">
-            <h1>Ma Bibliothèque</h1>
-            <p>Découvrez notre collection de livres</p>
+            <a class="logo" href="/">BIBLIO<span>RUN</span></a>
+            <nav class="navigation">
+                <a href="/" class="active">Livres</a>
+                <?php if (!empty($_SESSION['utilisateur'])): ?>
+                    <?php if (in_array($_SESSION['utilisateur']['role'], ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)): ?>
+                        <a href="/clients">Clients</a>
+                        <a href="/livres/creation">Ajouter</a>
+                    <?php endif; ?>
+                    <span class="user-badge"><?= htmlspecialchars($_SESSION['utilisateur']['prenom']) ?></span>
+                    <a href="/auth/deconnexion">Déconnexion</a>
+                <?php else: ?>
+                    <a href="/auth/connexion">Connexion</a>
+                    <a class="bouton-signup" href="/auth/register">Sign up</a>
+                <?php endif; ?>
+            </nav>
         </div>
     </header>
 
