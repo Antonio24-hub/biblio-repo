@@ -18,8 +18,9 @@ class LivreModel
                     annee_publication,
                     quantite_totale,
                     quantite_disponible,
-                    id_categorie
-                ) VALUES (?, ?, ?, ?, ?, ?)";
+                    id_categorie,
+                    image
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->db->prepare($sql);
 
@@ -29,11 +30,13 @@ class LivreModel
             $donnees['annee_publication'],
             $donnees['quantite_totale'],
             $donnees['quantite_disponible'],
-            $donnees['id_categorie']
+            $donnees['id_categorie'],
+            $donnees['image'] ?? null
         ]);
 
         return true;
     }
+
     public function getCategories()
     {
         $sql = "SELECT id, nom FROM categorie ORDER BY nom ASC";
@@ -41,7 +44,7 @@ class LivreModel
         return $this->db->fetchAll($sql);
     }
 
-      // Compter le nombre total de livres
+    // Compter le nombre total de livres
     public function getTotal()
     {
         $sql = "SELECT COUNT(*) AS total FROM livre";
@@ -50,7 +53,8 @@ class LivreModel
 
         return (int) $resultat[0]['total'];
     }
-    
+
+    // Récupérer les livres pour le catalogue
     public function getAllPaginated($limite, $debut)
     {
         $sql = "SELECT
@@ -60,12 +64,19 @@ class LivreModel
                     livre.annee_publication,
                     livre.quantite_totale,
                     livre.quantite_disponible,
-                    categorie.nom AS categorie
+                    livre.image,
+                    categorie.nom AS categorie,
+                    GROUP_CONCAT(auteur.nom, ', ') AS auteurs
                 FROM livre
                 INNER JOIN categorie
                     ON livre.id_categorie = categorie.id
+                LEFT JOIN livre_auteur
+                    ON livre.id = livre_auteur.id_livre
+                LEFT JOIN auteur
+                    ON livre_auteur.id_auteur = auteur.id
+                GROUP BY livre.id
                 ORDER BY livre.titre ASC
-                  LIMIT ? OFFSET ?";
+                LIMIT ? OFFSET ?";
 
         return $this->db->fetchAll($sql, [$limite, $debut]);
     }
