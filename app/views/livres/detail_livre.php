@@ -17,160 +17,200 @@ function afficher($valeur)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Détail du livre</title>
+    <title><?= afficher($livre['titre']) ?> - Ma Bibliothèque</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-            margin: 30px;
-        }
-
-        .conteneur {
-            max-width: 900px;
-            margin: auto;
-            padding: 25px;
-            background: white;
-            border-radius: 8px;
-        }
-
-        h2 {
-            margin-top: 30px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .info {
-            margin: 12px 0;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background: #eee;
-        }
-
-        .retour {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 10px 15px;
-            background: #333;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/detail-livre.css">
 </head>
 
 <body>
 
-<div class="conteneur">
+    <header class="entete">
+        <a href="/livres" class="logo">Ma Bibliothèque</a>
+        <a href="/livres" class="lien-retour">Catalogue</a>
+    </header>
 
-    <h1><?= afficher($livre['titre']) ?></h1>
+    <main>
 
-    <h2>Informations principales</h2>
+        <!-- Présentation principale -->
+        <section class="produit">
 
-    <p class="info">
-        <strong>Auteur :</strong>
-        <?= afficher($livre['auteurs']) ?>
-    </p>
+            <!-- Informations à gauche -->
+            <div class="informations">
 
-    <p class="info">
-        <strong>Catégorie :</strong>
-        <?= afficher($livre['categorie']) ?>
-    </p>
+                <p class="categorie">
+                    <?= afficher($livre['categorie']) ?>
+                </p>
 
-    <p class="info">
-        <strong>ISBN :</strong>
-        <?= afficher($livre['isbn']) ?>
-    </p>
+                <h1><?= afficher($livre['titre']) ?></h1>
 
-    <p class="info">
-        <strong>Année de publication :</strong>
-        <?= afficher($livre['annee_publication']) ?>
-    </p>
+                <p class="auteur">
+                    Par <?= afficher($livre['auteurs']) ?>
+                </p>
 
-    <h2>Détails du livre</h2>
+                <div class="separateur"></div>
 
-    <p>
-        <strong>Description :</strong>
-        <?= afficher($livre['description']) ?>
-    </p>
+                <div class="disponibilite">
+                    <?php if ((int) $livre['quantite_disponible'] > 0): ?>
 
-    <p>
-        <strong>Informations complémentaires :</strong>
-        <?= afficher($livre['informations_complementaires']) ?>
-    </p>
+                        <span class="point vert"></span>
+                        <span>
+                            Disponible -
+                            <?= (int) $livre['quantite_disponible'] ?> exemplaire(s)
+                        </span>
 
-    <h2>Disponibilité</h2>
+                    <?php else: ?>
 
-    <p>
-        <strong>Quantité totale :</strong>
-        <?= (int) $livre['quantite_totale'] ?>
-    </p>
+                        <span class="point rouge"></span>
+                        <span>Actuellement indisponible</span>
 
-    <p>
-        <strong>Quantité disponible :</strong>
-        <?= (int) $livre['quantite_disponible'] ?>
-    </p>
+                    <?php endif; ?>
+                </div>
 
-    <p>
-        <strong>Statut :</strong>
-        <?= afficher($livre['statut_disponibilite']) ?>
-    </p>
+                <div class="infos-courtes">
+                    <p>
+                        <strong>ISBN :</strong>
+                        <?= afficher($livre['isbn']) ?>
+                    </p>
 
-    <p>
-        <strong>Remarque :</strong>
-        <?= afficher($livre['remarque']) ?>
-    </p>
+                    <p>
+                        <strong>Année de publication :</strong>
+                        <?= afficher($livre['annee_publication']) ?>
+                    </p>
+                </div>
 
-    <h2>Historique des emprunts</h2>
+                <a href="/livres" class="bouton-retour">
+                    Retour au catalogue
+                </a>
 
-    <?php if (empty($emprunts)): ?>
+            </div>
 
-        <p>Aucun emprunt enregistré pour ce livre.</p>
 
-    <?php else: ?>
+            <!-- Grande image à droite -->
+            <div class="image-produit">
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Date d'emprunt</th>
-                    <th>Retour prévu</th>
-                    <th>Date de retour</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
+                <?php if (!empty($livre['image'])): ?>
 
-            <tbody>
-                <?php foreach ($emprunts as $emprunt): ?>
-                    <tr>
-                        <td><?= afficher($emprunt['date_emprunt']) ?></td>
-                        <td><?= afficher($emprunt['date_retour_prevue']) ?></td>
-                        <td><?= afficher($emprunt['date_retour']) ?></td>
-                        <td><?= afficher($emprunt['statut']) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                    <img
+                        src="<?= afficher($livre['image']) ?>"
+                        alt="Couverture de <?= afficher($livre['titre']) ?>"
+                    >
 
-    <?php endif; ?>
+                <?php else: ?>
 
-    <a href="/livres" class="retour">
-        Retour à la liste
-    </a>
+                    <div class="image-absente">
+                        <span>Couverture non disponible</span>
+                    </div>
 
-</div>
+                <?php endif; ?>
+
+            </div>
+
+        </section>
+
+
+        <!-- Description et informations complémentaires -->
+        <section class="details">
+
+            <div class="bloc-detail">
+                <h2>Description</h2>
+
+                <p>
+                    <?= afficher($livre['description']) ?>
+                </p>
+            </div>
+
+            <div class="bloc-detail">
+                <h2>Informations complémentaires</h2>
+
+                <p>
+                    <?= afficher($livre['informations_complementaires']) ?>
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- Disponibilité détaillée -->
+        <section class="stock">
+
+            <h2>Disponibilité du livre</h2>
+
+            <div class="stock-infos">
+
+                <div>
+                    <span>Quantité totale</span>
+                    <strong><?= (int) $livre['quantite_totale'] ?></strong>
+                </div>
+
+                <div>
+                    <span>Quantité disponible</span>
+                    <strong><?= (int) $livre['quantite_disponible'] ?></strong>
+                </div>
+
+                <div>
+                    <span>Statut</span>
+                    <strong><?= afficher($livre['statut_disponibilite']) ?></strong>
+                </div>
+
+            </div>
+
+            <?php if (!empty($livre['remarque'])): ?>
+                <p class="remarque">
+                    <?= afficher($livre['remarque']) ?>
+                </p>
+            <?php endif; ?>
+
+        </section>
+
+
+        <!-- Historique des emprunts -->
+        <section class="historique">
+
+            <h2>Historique des emprunts</h2>
+
+            <?php if (empty($emprunts)): ?>
+
+                <p class="message-vide">
+                    Aucun emprunt enregistré pour ce livre.
+                </p>
+
+            <?php else: ?>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date d'emprunt</th>
+                                <th>Retour prévu</th>
+                                <th>Date de retour</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($emprunts as $emprunt): ?>
+
+                                <tr>
+                                    <td><?= afficher($emprunt['date_emprunt']) ?></td>
+                                    <td><?= afficher($emprunt['date_retour_prevue']) ?></td>
+                                    <td><?= afficher($emprunt['date_retour']) ?></td>
+                                    <td><?= afficher($emprunt['statut']) ?></td>
+                                </tr>
+
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+            <?php endif; ?>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Ma Bibliothèque - Découvrez votre prochaine lecture.</p>
+    </footer>
 
 </body>
 </html>
