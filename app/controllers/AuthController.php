@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\metier\AuthMetier;
 use app\models\UtilisateurModel;
 use Flight;
 
 class AuthController
 {
     private UtilisateurModel $model;
+    private AuthMetier $authMetier;
 
     public function __construct()
     {
-        $this->model = new UtilisateurModel(Flight::db());
+        $db = Flight::db();
+        $this->model = new UtilisateurModel($db);
+        $this->authMetier = new AuthMetier($this->model);
     }
 
     public function registerForm(): void
@@ -135,6 +139,86 @@ class AuthController
         }
         session_destroy();
         Flight::redirect('/auth/connexion');
+    }
+
+    public function forgotPasswordForm(): void
+    {
+        Flight::render('auth/mot_de_passe_oublie', [
+            'message' => null,
+            'erreur' => null,
+            'erreurs' => [],
+            'ancien' => [],
+            'devLink' => null,
+        ]);
+    }
+
+    public function forgotPassword(): void
+    {
+        $data = Flight::request()->data->getData();
+        $email = mb_strtolower(trim((string) ($data['email'] ?? '')));
+
+        $res = $this->authMetier->demanderReinitialisation(
+            ['email' => $email],
+            $this->buildResetBaseUrl()
+        );
+
+        $premiereErreur = !empty($res['erreurs']) ? reset($res['erreurs']) : null;
+        $message = $res['succes']
+            ? 'Si cette adresse email est associée à un compte, un lien de réinitialisation valable 30 minutes a été envoyé.'
+            : null;
+
+        Flight::render('auth/mot_de_passe_oublie', [
+            'message' => $message,
+            'erreur' => $premiereErreur,
+            'erreurs' => $res['erreurs'],
+            'ancien' => ['email' => $email],
+            'devLink' => $res['devLink'],
+        ]);
+    }
+
+    public function resetPasswordForm(): void
+    {
+        $token = trim((string) (Flight::request()->query->token ?? $_GET['token'] ?? ''));
+        $valide = $this->authMetier->verifierJeton($token);
+
+        Flight::render('auth/reinitialiser_mot_de_passe', [
+            'token' => $valide ? $token : '',
+            'tokenValide' => $valide,
+            'erreur' => $valide ? null : 'Ce lien de réinitialisation est invalide, expiré ou déjà utilisé.',
+            'erreurs' => [],
+            'succes' => false,
+        ]);
+    }
+
+    public function resetPassword(): void
+    {
+        $data = Flight::request()->data->getData();
+        $token = trim((string) ($data['token'] ?? ''));
+
+        $res = $this->authMetier->reinitialiserMotDePasse([
+            'token' => $token,
+            'mot_de_passe' => (string) ($data['mot_de_passe'] ?? ''),
+            'mot_de_passe_confirmation' => (string) ($data['mot_de_passe_confirmation'] ?? ''),
+        ]);
+
+        $premiereErreur = !empty($res['erreurs']) ? reset($res['erreurs']) : null;
+
+        Flight::render('auth/reinitialiser_mot_de_passe', [
+            'token' => $res['token_valide'] ? $token : '',
+            'tokenValide' => $res['token_valide'],
+            'erreur' => $premiereErreur,
+            'erreurs' => $res['erreurs'],
+            'succes' => $res['succes'],
+        ]);
+    }
+
+    private function buildResetBaseUrl(): string
+    {
+        $baseUrl = rtrim((string) Flight::get('flight.base_url'), '/');
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+
+        return $scheme . '://' . $host . ($baseUrl !== '' ? $baseUrl : '') . '/auth/reinitialiser-mot-de-passe';
     }
 
     private function validate(array $data, bool $passwordRequired): array

@@ -1,5 +1,5 @@
 <?php
-use Flight;
+//use Flight;
 use app\controllers\ApiExampleController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -30,6 +30,12 @@ $router->group('', function(Router $router) use ($app) {
 	$router->post('/auth/connexion', [AuthController::class, 'login']);
 	$router->get('/auth/deconnexion', [AuthController::class, 'logout']);
 
+	// Mot de passe oublié et réinitialisation
+	$router->get('/auth/mot-de-passe-oublie', [AuthController::class, 'forgotPasswordForm']);
+	$router->post('/auth/mot-de-passe-oublie', [AuthController::class, 'forgotPassword']);
+	$router->get('/auth/reinitialiser-mot-de-passe', [AuthController::class, 'resetPasswordForm']);
+	$router->post('/auth/reinitialiser-mot-de-passe', [AuthController::class, 'resetPassword']);
+	
 	$router->group('/clients', function(Router $router) {
 		$router->get('', [ClientController::class, 'index']);
 		$router->get('/creation', [ClientController::class, 'createForm']);

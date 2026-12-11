@@ -25,6 +25,9 @@
         <label>Mot de passe
             <input type="password" name="mot_de_passe" autocomplete="current-password" required>
         </label>
+        <p class="auth-link">
+            <a href="/auth/mot-de-passe-oublie">Mot de passe oublié ?</a>
+        </p>
         <button class="btn btn-primary" type="submit">Se connecter</button>
     </form>
 

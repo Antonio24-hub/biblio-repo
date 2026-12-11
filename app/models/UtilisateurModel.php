@@ -12,6 +12,11 @@ class UtilisateurModel
     {
     }
 
+    public function getDb(): PDO
+    {
+        return $this->db;
+    }
+
     public function getRoleId(string $nom): ?int
     {
         $stmt = $this->db->prepare('SELECT id FROM role WHERE nom = ?');
@@ -109,4 +114,56 @@ class UtilisateurModel
     {
         return $this->db->query("SELECT id, nom FROM role WHERE nom IN ('ADMINISTRATEUR', 'GESTIONNAIRE', 'UTILISATEUR') ORDER BY id")->fetchAll();
     }
+
+    public function createPasswordResetToken(int $utilisateurId, string $tokenHash, string $expiresAt): bool
+    {
+        $invalider = $this->db->prepare(
+            "UPDATE passwords_reset
+             SET used_at = datetime('now')
+             WHERE utilisateur_id = :uid AND used_at IS NULL"
+        );
+        $invalider->execute([':uid' => $utilisateurId]);
+
+        $inserer = $this->db->prepare(
+            'INSERT INTO passwords_reset (utilisateur_id, token_hash, expires_at)
+             VALUES (:uid, :token_hash, :expires_at)'
+        );
+
+        return $inserer->execute([
+            ':uid'        => $utilisateurId,
+            ':token_hash' => $tokenHash,
+            ':expires_at' => $expiresAt,
+        ]);
+    }
+
+    public function findValidPasswordResetToken(string $tokenHash): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT id, utilisateur_id, expires_at, used_at
+             FROM passwords_reset
+             WHERE token_hash = :token_hash
+               AND used_at IS NULL
+               AND expires_at > datetime('now')
+             LIMIT 1"
+        );
+        $stmt->execute([':token_hash' => $tokenHash]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    public function markPasswordResetTokenUsed(int $resetId): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE passwords_reset
+             SET used_at = datetime('now')
+             WHERE id = :id
+               AND used_at IS NULL
+               AND expires_at > datetime('now')"
+        );
+        $stmt->execute([':id' => $resetId]);
+
+        return $stmt->rowCount() === 1;
+    }
+
 }

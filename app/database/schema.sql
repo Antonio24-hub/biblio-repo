@@ -1,12 +1,12 @@
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE role (
+CREATE TABLE IF NOT EXISTS role (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE utilisateur (
+CREATE TABLE IF NOT EXISTS utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE utilisateur (
     FOREIGN KEY (id_role) REFERENCES role(id)
 );
 
-CREATE TABLE client (
+CREATE TABLE IF NOT EXISTS client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER NOT NULL UNIQUE,
     nom TEXT NOT NULL,
@@ -26,12 +26,12 @@ CREATE TABLE client (
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE CASCADE
 );
 
-CREATE TABLE category (
+CREATE TABLE IF NOT EXISTS category (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE product (
+CREATE TABLE IF NOT EXISTS product (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     description TEXT,
@@ -44,12 +44,12 @@ CREATE TABLE product (
     CHECK (stock >= 0)
 );
 
-CREATE TABLE categorie (
+CREATE TABLE IF NOT EXISTS categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE livre (
+CREATE TABLE IF NOT EXISTS livre (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     titre TEXT NOT NULL,
     isbn TEXT UNIQUE,
@@ -66,13 +66,13 @@ CREATE TABLE livre (
     CHECK (quantite_disponible <= quantite_totale)
 );
 
-CREATE TABLE auteur (
+CREATE TABLE IF NOT EXISTS auteur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     prenom TEXT
 );
 
-CREATE TABLE livre_auteur (
+CREATE TABLE IF NOT EXISTS livre_auteur (
     id_livre INTEGER NOT NULL,
     id_auteur INTEGER NOT NULL,
     PRIMARY KEY (id_livre, id_auteur),
@@ -80,7 +80,7 @@ CREATE TABLE livre_auteur (
     FOREIGN KEY (id_auteur) REFERENCES auteur(id)
 );
 
-CREATE TABLE emprunt (
+CREATE TABLE IF NOT EXISTS emprunt (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER NOT NULL,
     id_livre INTEGER NOT NULL,
@@ -97,18 +97,18 @@ CREATE TABLE emprunt (
     CHECK (date_retour IS NULL OR date_retour >= date_emprunt)
 );
 
-CREATE TABLE statut (
+CREATE TABLE IF NOT EXISTS statut (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE,
     description TEXT
 );
 
-CREATE TABLE regle (
+CREATE TABLE IF NOT EXISTS regle (
     cle TEXT PRIMARY KEY,
     valeur TEXT NOT NULL
 );
 
-CREATE TABLE reservation (
+CREATE TABLE IF NOT EXISTS reservation (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER NOT NULL,
     id_livre INTEGER NOT NULL,
@@ -120,8 +120,7 @@ CREATE TABLE reservation (
     FOREIGN KEY (id_statut) REFERENCES statut(id)
 );
 
-
-CREATE TABLE livre_detail (
+CREATE TABLE IF NOT EXISTS livre_detail (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_livre INTEGER NOT NULL UNIQUE,
     description TEXT,
@@ -129,7 +128,7 @@ CREATE TABLE livre_detail (
     FOREIGN KEY (id_livre) REFERENCES livre(id)
 );
 
-CREATE TABLE disponibilite_livre (
+CREATE TABLE IF NOT EXISTS disponibilite_livre (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_livre INTEGER NOT NULL UNIQUE,
     statut TEXT NOT NULL DEFAULT 'Disponible',
@@ -138,8 +137,21 @@ CREATE TABLE disponibilite_livre (
     FOREIGN KEY (id_livre) REFERENCES livre(id)
 );
 
-
 ALTER TABLE livre ADD COLUMN image TEXT;
+
+-- Table for password reset tokens
+CREATE TABLE IF NOT EXISTS passwords_reset (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_passwords_reset_token ON passwords_reset(token_hash);
+CREATE INDEX IF NOT EXISTS idx_passwords_reset_user ON passwords_reset(utilisateur_id);
 
 PRAGMA table_info(livre);
 
